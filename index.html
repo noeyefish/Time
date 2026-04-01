@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שעון עולמי</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --text-main: #fdfdfd;
+            --text-secondary: #8c8c8c;
+            --accent: #fb923c;
+            --accent-hover: #ea580c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(20, 20, 20, 1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, rgba(120, 50, 0, 0.08) 0, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(100, 80, 0, 0.05) 0, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-top: 2rem;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fde047 0%, #ea580c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 4rem;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            border: 1px solid var(--card-border);
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(251, 146, 60, 0.2);
+        }
+
+        button.add-btn {
+            padding: 0 2rem;
+            border-radius: 50px;
+            border: none;
+            background: var(--accent);
+            color: #050505;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(251, 146, 60, 0.25);
+        }
+
+        button.add-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+        }
+
+        .clocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            padding-bottom: 2rem;
+        }
+
+        .clock-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out both;
+        }
+        
+        .clock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+        }
+
+        .clock-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .city-name {
+            font-size: 1.6rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            letter-spacing: 0.5px;
+        }
+
+        .region-name {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .time-container {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            direction: ltr;
+            margin-bottom: 1rem;
+        }
+
+        .time {
+            font-size: 4rem;
+            font-weight: 200;
+            letter-spacing: 2px;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 30px rgba(251, 146, 60, 0.3);
+            line-height: 1;
+        }
+
+        .seconds {
+            font-size: 1.5rem;
+            color: var(--accent);
+            opacity: 0.8;
+            font-weight: 300;
+        }
+
+        .date {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .relative-day {
+            font-size: 1.1rem;
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .user-info-badge {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.03);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            backdrop-filter: blur(10px);
+            font-weight: 300;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .user-info-badge .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(45deg);
+        }
+
+        .settings-menu {
+            position: absolute;
+            top: 5rem;
+            right: 1.5rem;
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.2rem;
+            backdrop-filter: blur(15px);
+            display: none;
+            flex-direction: column;
+            gap: 0.8rem;
+            z-index: 99;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .settings-menu.open {
+            display: flex;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 16px;
+            height: 16px;
+            background-color: white;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background-color: var(--accent);
+        }
+        
+        .toggle-switch.active::after {
+            transform: translateX(-16px);
+        }
+
+        body.hide-seconds .seconds {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .user-info-badge {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-top: 1rem;
+                margin-bottom: -1rem;
+                width: max-content;
+            }
+            .settings-btn {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+            }
+            .settings-menu {
+                top: 4rem;
+                right: 1rem;
+            }
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 1.2rem;
+            left: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            cursor: pointer;
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .clock-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            color: #fff;
+            background: #ef4444;
+            transform: scale(1.1);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 600px) {
+            .time { font-size: 3.5rem; }
+            .clocks-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="user-info-badge" title="המיקום ואזור הזמן שזוהה במכשירך">
+        <span class="dot"></span>
+        <span id="userTzText">מזהה...</span>
+    </div>
+
+    <button class="settings-btn" onclick="toggleSettingsMenu()" title="הגדרות">⚙️</button>
+    <div class="settings-menu" id="settingsMenu">
+        <label class="setting-item" onclick="toggleSecondsDisplay(event)">
+            <div class="toggle-switch active" id="secondsToggleSwitch"></div>
+            <span>הצג שניות</span>
+        </label>
+    </div>
+
+    <div class="header">
+        <h1>השעון העולמי</h1>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="cityInput" list="cities" placeholder="לדוגמה: London, Tokyo, New York..." autocomplete="off">
+        <datalist id="cities"></datalist>
+        <button class="add-btn" onclick="addCity()">הוסף</button>
+    </div>
+
+    <div class="clocks-grid" id="clocksGrid">
+        <!-- Cards injected dynamically -->
+    </div>
+
+    <script>
+        const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const formattedLocalTz = localTz.replace(/\//g, ' - ').replace(/_/g, ' ');
+
+        const timeZones = Intl.supportedValuesOf('timeZone');
+        const datalist = document.getElementById('cities');
+        const cityInput = document.getElementById('cityInput');
+        
+        const friendlyToIANA = new Map();
+
+        // 1. Add manual aliases for common cities and COUNTRIES not natively listed in IANA
+        const customAliases = {
+            // Cities
+            'Washington': 'America/New_York',
+            'Washington DC': 'America/New_York',
+            'Miami': 'America/New_York',
+            'Atlanta': 'America/New_York',
+            'Boston': 'America/New_York',
+            'San Francisco': 'America/Los_Angeles',
+            'Seattle': 'America/Los_Angeles',
+            'Las Vegas': 'America/Los_Angeles',
+            'Houston': 'America/Chicago',
+            'Dallas': 'America/Chicago',
+            'Beijing': 'Asia/Shanghai',
+            'Mumbai': 'Asia/Kolkata',
+            'Delhi': 'Asia/Kolkata',
+            'New Delhi': 'Asia/Kolkata',
+            'Tel Aviv': 'Asia/Jerusalem',
+            'Cape Town': 'Africa/Johannesburg',
+            'Rio de Janeiro': 'America/Sao_Paulo',
+            'Buenos Aires': 'America/Argentina/Buenos_Aires',
+            'Dubai': 'Asia/Dubai',
+            
+            // Countries (Mapped to their capital or primary timezone)
+            'Brazil': 'America/Sao_Paulo',
+            'Israel': 'Asia/Jerusalem',
+            'Japan': 'Asia/Tokyo',
+            'China': 'Asia/Shanghai',
+            'India': 'Asia/Kolkata',
+            'Russia': 'Europe/Moscow',
+            'Germany': 'Europe/Berlin',
+            'France': 'Europe/Paris',
+            'UK': 'Europe/London',
+            'United Kingdom': 'Europe/London',
+            'England': 'Europe/London',
+            'Italy': 'Europe/Rome',
+            'Spain': 'Europe/Madrid',
+            'Australia': 'Australia/Sydney',
+            'Canada': 'America/Toronto',
+            'Mexico': 'America/Mexico_City',
+            'Egypt': 'Africa/Cairo',
+            'South Africa': 'Africa/Johannesburg',
+            'Turkey': 'Europe/Istanbul',
+            'Greece': 'Europe/Athens',
+            'Thailand': 'Asia/Bangkok',
+            'Vietnam': 'Asia/Ho_Chi_Minh',
+            'South Korea': 'Asia/Seoul',
+            'Argentina': 'America/Argentina/Buenos_Aires',
+            'Chile': 'America/Santiago',
+            'Colombia': 'America/Bogota',
+            'Peru': 'America/Lima',
+            'New Zealand': 'Pacific/Auckland',
+            'Netherlands': 'Europe/Amsterdam',
+            'Sweden': 'Europe/Stockholm',
+            'Switzerland': 'Europe/Zurich',
+            'Saudi Arabia': 'Asia/Riyadh',
+            'UAE': 'Asia/Dubai'
+        };
+
+        for (const [alias, tz] of Object.entries(customAliases)) {
+            const encodeVal = `${alias}|${tz}`;
+            friendlyToIANA.set(alias, encodeVal);
+            friendlyToIANA.set(alias.toLowerCase(), encodeVal);
+            
+            const option = document.createElement('option');
+            option.value = alias;
+            datalist.appendChild(option);
+        }
+
+        // 2. Add native timezones
+        timeZones.forEach(tz => {
+            const parts = tz.split('/');
+            if (parts.length < 2) return;
+            
+            let city = parts[parts.length - 1].replace(/_/g, ' ');
+            let region = parts[0].replace(/_/g, ' ');
+            
+            const friendlyName = `${city} (${region})`;
+            friendlyToIANA.set(friendlyName, tz);
+            friendlyToIANA.set(city, tz);
+            friendlyToIANA.set(city.toLowerCase(), tz);
+
+            const option = document.createElement('option');
+            option.value = friendlyName;
+            datalist.appendChild(option);
+        });
+
+        // Current saved zones list
+        let myZones = JSON.parse(localStorage.getItem('myTimeZones')) || [
+            Intl.DateTimeFormat().resolvedOptions().timeZone,
+            'America/New_York',
+            'Europe/London',
+            'Asia/Tokyo'
+        ];
+        myZones = [...new Set(myZones)];
+
+        function saveZones() {
+            localStorage.setItem('myTimeZones', JSON.stringify(myZones));
+        }
+
+        let mySettings = JSON.parse(localStorage.getItem('myClockSettings')) || { showSeconds: true };
+        
+        function applySettings() {
+            const toggleSwitch = document.getElementById('secondsToggleSwitch');
+            if (mySettings.showSeconds) {
+                document.body.classList.remove('hide-seconds');
+                toggleSwitch.classList.add('active');
+            } else {
+                document.body.classList.add('hide-seconds');
+                toggleSwitch.classList.remove('active');
+            }
+            updateTimes(); // Force immediate text update
+        }
+        
+        function toggleSettingsMenu() {
+            document.getElementById('settingsMenu').classList.toggle('open');
+        }
+
+        function toggleSecondsDisplay(e) {
+            e.preventDefault();
+            mySettings.showSeconds = !mySettings.showSeconds;
+            localStorage.setItem('myClockSettings', JSON.stringify(mySettings));
+            applySettings();
+        }
+
+        // Helper to extract custom display name and real timezone
+        function parseTz(savedVal) {
+            if (savedVal.includes('|')) {
+                const parts = savedVal.split('|');
+                return { displayName: parts[0], actualTz: parts[1] };
+            }
+            return { displayName: null, actualTz: savedVal };
+        }
+
+        // Helper to format HTML elements ID safely
+        function getSafeTz(displayName, actualTz) {
+            let base = actualTz.replace(/\//g, '-');
+            if (displayName) base += '-' + displayName.replace(/[^a-zA-Z]/g, '');
+            return base;
+        }
+
+        function addCity() {
+            const inputVal = cityInput.value.trim();
+            if (!inputVal) return;
+
+            // Try exact match or lower case
+            let tz = friendlyToIANA.get(inputVal) || friendlyToIANA.get(inputVal.toLowerCase());
+            
+            // Try partial match
+            if (!tz) {
+                const lowerInput = inputVal.toLowerCase();
+                for (let [key, val] of friendlyToIANA.entries()) {
+                    if (key.toLowerCase().includes(lowerInput)) {
+                        tz = val;
+                        break;
+                    }
+                }
+            }
+
+            if (tz) {
+                if (!myZones.includes(tz)) {
+                    myZones.push(tz);
+                    saveZones();
+                    
+                    const { displayName, actualTz } = parseTz(tz);
+                    const parts = actualTz.split('/');
+                    const city = displayName || parts[parts.length - 1].replace(/_/g, ' ');
+                    const region = displayName ? 'Alias (' + parts[0].replace(/_/g, ' ') + ')' : parts[0].replace(/_/g, ' ');
+                    const safeTz = getSafeTz(displayName, actualTz);
+
+                    const card = document.createElement('div');
+                    card.className = 'clock-card';
+                    card.id = `card-${safeTz}`;
+                    card.style.animationDelay = `0s`;
+                    card.innerHTML = `
+                        <button class="delete-btn" onclick="removeCity('${tz}')" title="הסר שעון">✕</button>
+                        <div class="city-name">${city}</div>
+                        <div class="region-name">${region}</div>
+                        <div class="time-container">
+                            <span class="time" id="time-${safeTz}">--:--</span>
+                            <span class="seconds" id="sec-${safeTz}"></span>
+                        </div>
+                        <div class="relative-day" id="relday-${safeTz}"></div>
+                        <div class="date" id="date-${safeTz}">--/--/----</div>
+                    `;
+                    document.getElementById('clocksGrid').appendChild(card);
+                    updateTimes();
+                }
+                cityInput.value = '';
+            } else {
+                alert('לא נמצא אזור זמן מתאים. יש להזין את שם העיר באנגלית (למשל: Paris)');
+            }
+        }
+
+        function removeCity(tzToRemove) {
+            myZones = myZones.filter(tz => tz !== tzToRemove);
+            saveZones();
+            
+            const { displayName, actualTz } = parseTz(tzToRemove);
+            const safeTz = getSafeTz(displayName, actualTz);
+            const card = document.getElementById(`card-${safeTz}`);
+            if (card) {
+                card.remove();
+            }
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('clocksGrid');
+            grid.innerHTML = '';
+
+            myZones.forEach((tz, index) => {
+                const { displayName, actualTz } = parseTz(tz);
+                const parts = actualTz.split('/');
+                const city = displayName || parts[parts.length - 1].replace(/_/g, ' ');
+                const region = displayName ? 'Alias (' + parts[0].replace(/_/g, ' ') + ')' : parts[0].replace(/_/g, ' ');
+                const safeTz = getSafeTz(displayName, actualTz);
+
+                const card = document.createElement('div');
+                card.className = 'clock-card';
+                card.id = `card-${safeTz}`;
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.innerHTML = `
+                    <button class="delete-btn" onclick="removeCity('${tz}')" title="הסר שעון">✕</button>
+                    <div class="city-name">${city}</div>
+                    <div class="region-name">${region}</div>
+                    <div class="time-container">
+                        <span class="time" id="time-${safeTz}">--:--</span>
+                        <span class="seconds" id="sec-${safeTz}"></span>
+                    </div>
+                    <div class="relative-day" id="relday-${safeTz}"></div>
+                    <div class="date" id="date-${safeTz}">--/--/----</div>
+                `;
+                grid.appendChild(card);
+            });
+            updateTimes();
+        }
+
+        function updateTimes() {
+            const now = new Date();
+            
+            const localTimeString = now.toLocaleTimeString('he-IL', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: mySettings.showSeconds ? '2-digit' : undefined, 
+                hour12: false 
+            });
+            const badgeEl = document.getElementById('userTzText');
+            if (badgeEl) badgeEl.textContent = `אזור נוכחי: ${formattedLocalTz}  •  ${localTimeString}`;
+
+            myZones.forEach(tz => {
+                try {
+                    const { displayName, actualTz } = parseTz(tz);
+                    const safeTz = getSafeTz(displayName, actualTz);
+                    
+                    const timeOptions = { timeZone: actualTz, hour: '2-digit', minute: '2-digit', hour12: false };
+                    const timeString = now.toLocaleTimeString('he-IL', timeOptions);
+                    
+                    const secOptions = { timeZone: actualTz, second: '2-digit' };
+                    const secString = now.toLocaleTimeString('he-IL', secOptions);
+                    
+                    const dateOptions = { timeZone: actualTz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                    const dateString = now.toLocaleDateString('he-IL', dateOptions);
+
+                    // Relative Day Logic
+                    const localFormatter = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', day: 'numeric' });
+                    const tzFormatter = new Intl.DateTimeFormat('en-US', { timeZone: actualTz, year: 'numeric', month: 'numeric', day: 'numeric' });
+                    const localStr = localFormatter.format(now);
+                    const tzStr = tzFormatter.format(now);
+                    
+                    let relativeDayStr = "היום";
+                    if (localStr !== tzStr) {
+                        const diff = (new Date(tzStr) - new Date(localStr)) / (1000 * 60 * 60 * 24);
+                        if (diff === 1) relativeDayStr = "מחר";
+                        else if (diff === -1) relativeDayStr = "אתמול";
+                    }
+
+                    // Hours Difference Logic
+                    const isoOptions = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+                    const tzIso = now.toLocaleString('sv-SE', { ...isoOptions, timeZone: actualTz }).replace(' ', 'T');
+                    const localIso = now.toLocaleString('sv-SE', isoOptions).replace(' ', 'T');
+                    
+                    const diffMs = new Date(tzIso) - new Date(localIso);
+                    const absoluteHours = Math.round(Math.abs(diffMs) / (1000 * 60 * 60) * 10) / 10;
+                    
+                    let hoursDiffStr = "";
+                    if (absoluteHours === 0) {
+                        hoursDiffStr = "אותה שעה";
+                    } else {
+                        const direction = diffMs > 0 ? "קדימה" : "אחורה";
+                        const hourLabel = absoluteHours === 1 ? 'שעה' : 'שעות';
+                        hoursDiffStr = `${absoluteHours} ${hourLabel} ${direction}`;
+                    }
+                    
+                    const finalInfoStr = `${relativeDayStr} • ${hoursDiffStr}`;
+
+                    const timeEl = document.getElementById(`time-${safeTz}`);
+                    const secEl = document.getElementById(`sec-${safeTz}`);
+                    const reldayEl = document.getElementById(`relday-${safeTz}`);
+                    const dateEl = document.getElementById(`date-${safeTz}`);
+
+                    if (timeEl) timeEl.textContent = timeString;
+                    if (secEl) secEl.textContent = `:${secString}`;
+                    if (reldayEl) reldayEl.textContent = finalInfoStr;
+                    if (dateEl) dateEl.textContent = dateString;
+                } catch (e) {
+                    // Ignore formatted errors
+                }
+            });
+        }
+
+        applySettings();
+        renderGrid();
+        setInterval(updateTimes, 1000);
+        
+        cityInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                addCity();
+            }
+        });
+    </script>
+</body>
+</html>
